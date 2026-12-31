@@ -12,7 +12,7 @@ import { supersetUnits, moveRoutineEntry, cleanupSg, exLine, pickedExerciseConfi
 import { Thumb } from '../components/Media.jsx'
 import { glyphPicker, exercisePicker, exConfigSheet, confirmSheet, supersetSheet, printPlanSheet } from '../sheets.jsx'
 import { supersetMeta, setSupersetMeta } from '../lib/superset-meta.js'
-import { circuitOf, setCircuit, roundsPerStation, defaultCircuit, rememberRegular, restoreRegular } from '../lib/circuit.js'
+import { circuitOf, setCircuit, roundsPerStation, defaultCircuit, rememberRegular, restoreRegular, setSingleEmom, fitEmomToMembers } from '../lib/circuit.js'
 import { circuitLine, modeName, MODE_HINT } from '../lib/circuit-copy.js'
 import { fmtRest } from '../lib/duration.js'
 import Icon from '../components/Icon.jsx'
@@ -444,7 +444,7 @@ export default function RoutineEdit() {
       if (quick && ex.id === openedOn) { picker.close(); return }
       if (quick) { commit(ex, current => replaceSlotExercise(current, ex.id, live, id)); return }
       const next = replaceSlotExercise(slot, ex.id, live, id)
-      exConfigSheet(ex, next, cfg => commit(ex, current => ({ ...mergeSlotEdit(next, cfg, SLOT_AND_GROUP_KEYS), id: ex.id, ...keepGroup(current) })), null, r, null, null, t('Replace'), { backups: true })
+      exConfigSheet(ex, next, cfg => commit(ex, current => ({ ...mergeSlotEdit(next, cfg, SLOT_AND_GROUP_KEYS), id: ex.id, ...keepGroup(current) })), null, r, null, null, t('Replace'), { backups: true, emomOk: false })
     }, { title: t('Replace exercise'), like: openedOn, backups: r.ex[i]?.subs })
   }
   // This routine on paper (#282): the print step (sheets.jsx printPlanSheet, "With pictures"
@@ -456,9 +456,12 @@ export default function RoutineEdit() {
   const toggleLink = i => edit(ex => {
     if (i < 1) return
     const cur = ex[i], prev = ex[i - 1]
+    const before = [prev.sg, cur.sg]
     if (cur.sg && prev.sg && cur.sg === prev.sg) delete cur.sg
     else { const gid = prev.sg || ('sg' + uid()); prev.sg = gid; cur.sg = gid }
     cleanupSg(ex)
+    // An EMOM group takes its intervals from its members' sets again, whichever way it changed.
+    for (const sg of new Set([...before, prev.sg, cur.sg].filter(Boolean))) fitEmomToMembers(ex, sg)
   })
 
   const addExercise = () => exercisePicker((ex, quick) => {
@@ -466,7 +469,7 @@ export default function RoutineEdit() {
       edit(x => x.push({ id: ex.id, ...pickedExerciseConfig(ex.id, undefined, useStore.getState().S) }))
       toast(t('“{0}” added to {1}', exerciseNameText(ex), r.name))
     } else {
-      exConfigSheet(ex, null, cfg => edit(x => { x.push({ id: ex.id, ...cfg }) }), null, r, null, null, undefined, { backups: true })
+      exConfigSheet(ex, null, (cfg, o) => edit(x => { x.push({ id: ex.id, ...cfg }); if (o?.emom) setSingleEmom(x, x.length - 1, true, 'sg' + uid()) }), null, r, null, null, undefined, { backups: true })
     }
   })
 
@@ -499,7 +502,7 @@ export default function RoutineEdit() {
     const sg = r.ex[i]?.sg
     if (!sg) return
     const u = unitOf.get(i)
-    supersetSheet({ ...supersetMeta(r.ex, u), circuit: circuitOf(r.ex, u) }, meta => saveGroup(sg, meta), { single: u.length < 2 })
+    supersetSheet({ ...supersetMeta(r.ex, u), circuit: circuitOf(r.ex, u) }, meta => saveGroup(sg, meta), { single: u.length < 2, stations: u.length, perStation: true })
   }
   // Plan → routine → Routine type: the whole routine as one circuit, AMRAP, EMOM, intervals or the
   // run/walk program. Every exercise joins one group; Regular takes the clock off again.
@@ -612,7 +615,9 @@ export default function RoutineEdit() {
       // (.tap-main, card dismiss pass), with the rail's buttons above it, so pressing Move up
       // neither opens the sheet nor fills the row. The long press treats it as the row
       // (data-row-open, useRoutineReorder).
-      const openEx = () => exConfigSheet(ex, e, cfg => edit(x => { x[i] = { ...mergeSlotEdit(x[i], cfg), id: x[i].id }; cleanupSg(x) }), removeHere, r, null, () => replace(i), undefined, { backups: true })
+      // The EMOM row shows only where the exercise can stand alone: not with a superset partner.
+      const emomOk = !(e.sg && r.ex.some((x, j) => j !== i && x.sg === e.sg))
+      const openEx = () => exConfigSheet(ex, e, (cfg, o) => edit(x => { x[i] = { ...mergeSlotEdit(x[i], cfg), id: x[i].id }; if (o && emomOk) setSingleEmom(x, i, !!o.emom, 'sg' + uid()); cleanupSg(x) }), removeHere, r, null, () => replace(i), undefined, { backups: true, emomOk })
       const item = <div className={'item tap-host' + (inSS.has(i) ? ' in-ss' : '')}>
           {/* Shown on pointer devices only (index.css .routine-grip); the Move buttons and the
               long press stay the way in for a keyboard and a finger. */}
