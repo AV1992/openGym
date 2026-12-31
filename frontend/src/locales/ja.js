@@ -154,6 +154,7 @@ export default {
   "{0} to lose": "あと{0}減量",
   "No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).": "体重の記録はまだありません。体重を記録するとグラフが表示されます（毎回トレーニング前にも確認します）。",
   "Best:": "ベスト：",
+  "Total:": "合計：",
   "Add to my plan": "自分のプランに追加",
   "How to": "やり方",
   "instructions in English": "英語の説明",

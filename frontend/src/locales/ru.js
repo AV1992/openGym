@@ -438,6 +438,7 @@ export default {
   '{0} to lose': 'сбросить {0}',
   'No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).': 'Взвешиваний пока нет. Внесите вес, и кривая начнётся (мы ещё и спрашиваем его перед каждой тренировкой).',
   'Best:': 'Рекорд:',
+  'Total:': 'Всего:',
   'Add to my plan': 'Добавить в мой план',
   'How to': 'Техника выполнения',
   'instructions in English': 'инструкции на английском',

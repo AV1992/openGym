@@ -445,6 +445,7 @@ export default {
   "{0} to lose": "{0} تا کاهش وزن هدف",
   "No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).": "هنوز وزنی ثبت نشده است. برای شروع نمودار، وزنتان را ثبت کنید؛ پیش از هر تمرین هم آن را می‌پرسیم.",
   "Best:": "بهترین:",
+  "Total:": "مجموع:",
   "Add to my plan": "افزودن به برنامه من",
   "How to": "روش انجام",
   "instructions in English": "دستورالعمل به زبان انگلیسی",

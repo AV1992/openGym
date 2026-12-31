@@ -443,6 +443,7 @@ export default {
   'No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).': 'Inga vägningar än. Logga din vikt för att starta kurvan (vi frågar också före varje pass).',
   // --- exercise detail / picker / config ---
   'Best:': 'Bäst:',
+  'Total:': 'Totalt:',
   'Add to my plan': 'Lägg till i min plan',
   'How to': 'Utförande',
   'instructions in English': 'instruktioner på engelska',

@@ -456,6 +456,7 @@ export default {
   '{0} to lose': 'Cần giảm {0}',
   'No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).': 'Chưa có dữ liệu cân nặng. Hãy ghi lại thể trọng để bắt đầu vẽ biểu đồ (chúng tôi cũng sẽ nhắc trước mỗi buổi tập).',
   'Best:': 'Tốt nhất:',
+  'Total:': 'Tổng:',
   'Add to my plan': 'Thêm vào kế hoạch',
   'How to': 'Hướng dẫn',
   'instructions in English': 'hướng dẫn bằng tiếng Anh',

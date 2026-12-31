@@ -440,6 +440,7 @@ export default {
   'No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).': 'ยังไม่มีการชั่งน้ำหนัก บันทึกน้ำหนักเพื่อเริ่มกราฟได้เลย (เราจะถามก่อนออกกำลังกายทุกครั้งด้วย)',
   // --- exercise detail / picker / config ---
   'Best:': 'ดีที่สุด:',
+  'Total:': 'รวม:',
   'Add to my plan': 'เพิ่มเข้าแผนของฉัน',
   'How to': 'วิธีทำ',
   'instructions in English': 'คำแนะนำเป็นภาษาอังกฤษ',

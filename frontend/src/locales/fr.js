@@ -438,6 +438,7 @@ export default {
   '{0} to lose': '{0} à perdre',
   'No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).': 'Aucune pesée pour l’instant. Note ton poids pour lancer la courbe (on te le demande aussi avant chaque séance).',
   'Best:': 'Record :',
+  'Total:': 'Total :',
   'Add to my plan': 'Ajouter à mon plan',
   'How to': 'Exécution',
   'instructions in English': 'instructions en anglais',

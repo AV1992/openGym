@@ -443,6 +443,7 @@ export default {
   'No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).': 'Noch keine Einträge. Trag dein Gewicht ein, um die Kurve zu starten (wir fragen auch vor jedem Training).',
   // --- exercise detail / picker / config ---
   'Best:': 'Bestwert:',
+  'Total:': 'Gesamt:',
   'Add to my plan': 'Zu meinem Plan',
   'How to': 'Ausführung',
   'instructions in English': 'Anleitung auf Englisch',

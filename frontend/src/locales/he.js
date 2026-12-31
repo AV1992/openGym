@@ -447,6 +447,7 @@ export default {
   "{0} to lose": "עוד {0} לרדת",
   "No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).": "עדיין אין שקילות. רשמו את המשקל כדי להתחיל את הגרף (אנחנו גם שואלים לפני כל אימון).",
   "Best:": "הכי טוב:",
+  "Total:": "סך הכול:",
   "Add to my plan": "הוספה לתוכנית שלי",
   "How to": "איך מבצעים",
   "instructions in English": "הוראות באנגלית",

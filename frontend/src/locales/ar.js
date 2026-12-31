@@ -458,6 +458,7 @@ export default {
   '{0} to lose': 'متبقٍ {0} للإنقاص',
   'No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).': 'لا توجد أوزان مسجّلة بعد. سجّل وزنك لتبدأ المنحنى (ونسألك أيضًا قبل كل تمرين).',
   'Best:': 'الأفضل:',
+  'Total:': 'الإجمالي:',
   'Add to my plan': 'أضِف إلى خطتي',
   'How to': 'طريقة الأداء',
   'instructions in English': 'التعليمات بالإنجليزية',

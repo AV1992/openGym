@@ -456,6 +456,7 @@ export default {
   '{0} to lose': 'zbývá shodit {0}',
   'No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).': 'Zatím žádné vážení. Zapiš si váhu a začne se kreslit křivka (na váhu se ptáme i před každým tréninkem).',
   'Best:': 'Nejlepší:',
+  'Total:': 'Celkem:',
   'Add to my plan': 'Přidat do plánu',
   'How to': 'Provedení',
   'instructions in English': 'návod v angličtině',
