@@ -444,6 +444,7 @@ export default {
   // --- exercise detail / picker / config ---
   'Best:': 'Bäst:',
   'Total:': 'Totalt:',
+  'Export as JSON': 'Exportera som JSON',
   'Reps by exercise': 'Repetitioner per övning',
   'Add to my plan': 'Lägg till i min plan',
   'How to': 'Utförande',

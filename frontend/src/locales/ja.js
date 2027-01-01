@@ -155,6 +155,7 @@ export default {
   "No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).": "体重の記録はまだありません。体重を記録するとグラフが表示されます（毎回トレーニング前にも確認します）。",
   "Best:": "ベスト：",
   "Total:": "合計：",
+  "Export as JSON": "JSONで書き出す",
   "Reps by exercise": "種目別のレップ数",
   "Add to my plan": "自分のプランに追加",
   "How to": "やり方",

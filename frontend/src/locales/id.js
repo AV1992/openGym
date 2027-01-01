@@ -470,6 +470,7 @@ export default {
   "No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).": "Belum ada catatan berat badan. Catat berat badanmu untuk memulai grafik progres (kami juga menanyakannya sebelum setiap sesi latihan).",
   "Best:": "Terbaik:",
   "Total:": "Total:",
+  "Export as JSON": "Ekspor sebagai JSON",
   "Reps by exercise": "Repetisi per latihan",
   "Add to my plan": "Tambahkan ke rencanaku",
   "How to": "Panduan gerakan",

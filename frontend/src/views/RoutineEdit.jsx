@@ -5,7 +5,10 @@ import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { exOr } from '../lib/exercises.ts'
 import { activeProfile, exAvailable } from '../lib/equipment.js'
-import { uid, exerciseNameText } from '../lib/format.ts'
+import { uid, exerciseNameText, todayISO } from '../lib/format.ts'
+import { EXIDX } from '../lib/exercises.ts'
+import { routineExport } from '../lib/routine-export.js'
+import { MOBILE, shareExport } from '../lib/mobile.js'
 import { t, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
 import { nameIn, said } from '../lib/a11y-name.js'
 import { supersetUnits, moveRoutineEntry, cleanupSg, exLine, pickedExerciseConfig } from '../lib/history.ts'
@@ -453,6 +456,15 @@ export default function RoutineEdit() {
   // Android's print manager refuses a job without a name. The editor never leaves a name blank,
   // but a routine that arrived from an import or another client may have none.
   const printRoutine = () => printPlanSheet({ routineId: id, name: r.name || t('Routine') })
+  // The routine as a JSON file (lib/routine-export.js): a plain document another tool can read.
+  // On the phones the file goes to the share sheet; on the web it is downloaded.
+  const exportRoutineJson = async () => {
+    const S = useStore.getState().S
+    const json = JSON.stringify(routineExport(r, S, { exercise: id => EXIDX[id] || null }), null, 2)
+    const name = 'opengym-' + ((r.name || 'routine').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'routine') + '-' + todayISO() + '.json'
+    if (MOBILE) { try { await shareExport(json, name) } catch { /* share sheet dismissed */ } return }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' })); a.download = name; a.click(); URL.revokeObjectURL(a.href)
+  }
   const toggleLink = i => edit(ex => {
     if (i < 1) return
     const cur = ex[i], prev = ex[i - 1]
@@ -692,6 +704,7 @@ export default function RoutineEdit() {
       {/* A link a friend taps to add this routine to their own openGym (components/RoutineShare.jsx). */}
       <button type="button" className="lrow tap" disabled={!r.ex.length} onClick={() => shareRoutineSheet(r)}><Icon name="share" className="re-act-i" /><span className="lrow-m"><span className="lrow-t">{t('Share with a friend')}</span></span></button>
       <button type="button" className="lrow tap" disabled={!r.ex.length} onClick={printRoutine}><Icon name="download" className="re-act-i" /><span className="lrow-m"><span className="lrow-t">{t('Print / Save as PDF')}</span></span></button>
+      <button type="button" className="lrow tap" disabled={!r.ex.length} onClick={exportRoutineJson}><Icon name="download" className="re-act-i" /><span className="lrow-m"><span className="lrow-t">{t('Export as JSON')}</span></span></button>
     </div>
     <div className="sect-b re-acts re-danger">
       <button type="button" className="lrow tap danger" onClick={() => confirmSheet({

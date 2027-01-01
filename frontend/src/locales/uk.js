@@ -430,6 +430,7 @@ export default {
   'No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).': 'Записів поки немає. Внеси вагу, щоб почати криву (ми також питаємо перед кожним тренуванням).',
   'Best:': 'Рекорд:',
   'Total:': 'Усього:',
+  'Export as JSON': 'Експорт у JSON',
   'Reps by exercise': 'Повторення за вправами',
   'Add to my plan': 'Додати в мій план',
   'How to': 'Техніка виконання',

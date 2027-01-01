@@ -441,6 +441,7 @@ export default {
   // --- exercise detail / picker / config ---
   'Best:': 'ดีที่สุด:',
   'Total:': 'รวม:',
+  'Export as JSON': 'ส่งออกเป็น JSON',
   'Reps by exercise': 'จำนวนครั้งต่อท่าออกกำลังกาย',
   'Add to my plan': 'เพิ่มเข้าแผนของฉัน',
   'How to': 'วิธีทำ',
