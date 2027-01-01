@@ -441,6 +441,7 @@ export default {
   // --- exercise detail / picker / config ---
   'Best:': 'Legjobb:',
   'Total:': 'Összesen:',
+  'Export as JSON': 'Exportálás JSON-ként',
   'Reps by exercise': 'Ismétlések gyakorlatonként',
   'Add to my plan': 'Hozzáadás a tervemhez',
   'How to': 'Végrehajtás',

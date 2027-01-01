@@ -466,6 +466,7 @@ export default {
   "No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).": "Ingen indvejninger endnu. Log din vægt for at starte kurven (vi spørger også før hvert pas).",
   "Best:": "Bedste:",
   "Total:": "I alt:",
+  "Export as JSON": "Eksportér som JSON",
   "Reps by exercise": "Gentagelser pr. øvelse",
   "Add to my plan": "Tilføj til min plan",
   "How to": "Udførelse",

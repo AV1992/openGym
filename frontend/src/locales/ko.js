@@ -439,6 +439,7 @@ export default {
   'No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).': '아직 체중 기록이 없어요. 체중을 기록하면 그래프가 시작돼요(매 운동 전에도 물어봐요).',
   'Best:': '최고 기록:',
   'Total:': '합계:',
+  'Export as JSON': 'JSON으로 내보내기',
   'Reps by exercise': '운동별 반복 횟수',
   'Add to my plan': '내 계획에 추가',
   'How to': '운동 방법',

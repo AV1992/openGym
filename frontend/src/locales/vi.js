@@ -457,6 +457,7 @@ export default {
   'No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).': 'Chưa có dữ liệu cân nặng. Hãy ghi lại thể trọng để bắt đầu vẽ biểu đồ (chúng tôi cũng sẽ nhắc trước mỗi buổi tập).',
   'Best:': 'Tốt nhất:',
   'Total:': 'Tổng:',
+  'Export as JSON': 'Xuất dạng JSON',
   'Reps by exercise': 'Số lần lặp theo bài tập',
   'Add to my plan': 'Thêm vào kế hoạch',
   'How to': 'Hướng dẫn',

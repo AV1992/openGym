@@ -459,6 +459,7 @@ export default {
   "No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).": "Ei vielä punnituksia. Aloita käyrä kirjaamalla painosi (kysymme sitä myös ennen jokaista treeniä).",
   "Best:": "Paras:",
   "Total:": "Yhteensä:",
+  "Export as JSON": "Vie JSON-tiedostona",
   "Reps by exercise": "Toistot harjoittain",
   "Add to my plan": "Lisää suunnitelmaani",
   "How to": "Suoritustapa",
