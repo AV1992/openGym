@@ -125,6 +125,7 @@ export default {
   "No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).": "Encara no hi ha cap pesatge. Registra el pes per iniciar la corba (també t'ho preguntem abans de cada entrenament).",
   "Best:": "Millor:",
   "Total:": "Total:",
+  "Reps by exercise": "Repeticions per exercici",
   "Add to my plan": "Afegeix al meu pla",
   "How to": "Com es fa",
   "instructions in English": "instruccions en anglès",

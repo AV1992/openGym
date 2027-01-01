@@ -48,6 +48,7 @@ export const PAGES = {
     { id: 'progress', label: 'Exercise progress', group: 'lifts' },
     { id: 'muscles', label: 'Sets per muscle', group: 'lifts' },
     { id: 'strength', label: 'Strength levels', group: 'lifts', needs: 'strength' },
+    { id: 'reps', label: 'Reps by exercise', group: 'lifts' },
     { id: 'effort', label: 'Effort', group: 'effort', needs: 'effort' },
     { id: 'time', label: 'Time per exercise', group: 'effort' },
     // The list of pages behind Stats (Journal, Tools, …): under Body, or at the end of Lifts when

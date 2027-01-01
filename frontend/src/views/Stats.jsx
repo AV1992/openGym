@@ -6,7 +6,7 @@ import { countedS } from '../lib/counted-log.js'
 import { dayPhotosOf, serverTakesDayPhotos } from '../lib/day-photos.js'
 import { EXIDX, matchExercise, betterWeight, isAssisted } from '../lib/exercises.ts'
 import { lastBW, setLabel, modeOf, effortOf, entriesForExercise, metricEntriesForExercise, metricModeForEntry, bestWeightForEntry, completedRepsOf, workoutDay, workoutAt, lifetimeVolume } from '../lib/history.ts'
-import { totalRepsOf } from '../lib/rep-total.js'
+import { totalRepsOf, repTotalsByExercise } from '../lib/rep-total.js'
 import { fmtNum, fmtDate, fmtVol, fmtDur, todayISO, isoOf, weekKey, weekStartOf, exerciseNameText } from '../lib/format.ts'
 import { entryTimes, exerciseTimeRows } from '../lib/exercise-time.js'
 import { speedUnitOf, speedLabel, toSpeed } from '../lib/speed.js'
@@ -604,6 +604,9 @@ export default function Stats() {
   const photoUser = useStore(s => s.user)
   const photoConfig = useStore(s => s.config)
   const [range, setRange] = useState(90)
+  // The reps ranking (Stats): its own period, and whether the whole list is open.
+  const [rankRange, setRankRange] = useState(0)
+  const [rankAll, setRankAll] = useState(false)
   // Plan's "Weekly muscle volume" row lands here (/stats?focus=weekly-volume): the Muscles card
   // opens on Planned and scrolls into view. The router is a HashRouter, so the query sits in the
   // hash; the scroll waits a frame for the page's own scroll-to-top on navigation to happen first.
@@ -980,7 +983,23 @@ export default function Stats() {
       <SeasonDeco spot="stats-web" />
     </div> },
       { id: 'links', node: statsLinks }]
+  const rankFrom = rangeStart(rankRange)
+  const rankRows = repTotalsByExercise(workouts.filter(w => workoutAt(w) >= rankFrom))
   const liftsItems = [
+      { id: 'reps', node: <div className="card">
+        <h2>{t('Reps by exercise')}</h2>
+        <Segmented className="seg-range" of={t('Reps by exercise')} value={rankRange} onChange={setRankRange} options={rangeOptions()} />
+        {rankRows.length ? <>
+          <ol className="rep-rank" style={{ listStyle: 'none', padding: 0, margin: '8px 0 0' }}>
+            {(rankAll ? rankRows : rankRows.slice(0, 5)).map((r, i) => <li key={r.id} className="row between" style={{ padding: '6px 0' }}>
+              <span>{i + 1}. {exLabel(r.id)}</span><b>{r.reps} {t('reps')}</b>
+            </li>)}
+          </ol>
+          {rankRows.length > 5 && <div className="row" style={{ justifyContent: 'center', marginTop: 4 }}>
+            <Button size="sm" variant="ghost" onClick={() => setRankAll(v => !v)}>{rankAll ? t('Show less') : t('Show more')}</Button>
+          </div>}
+        </> : <div className="empty small">{t('No workouts in this period yet.')}</div>}
+      </div> },
       { id: 'progress', node: <div className="card" data-tour="stats-records">
       <SeasonDeco spot="stats-peek" />
       <h2>{t('Exercise progress')}</h2>

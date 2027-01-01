@@ -14,3 +14,21 @@ export function totalRepsOf(workouts, exId) {
   }
   return total
 }
+
+/**
+ * Every exercise's reps over these workouts, most first, without those that did none. The rank
+ * on the Stats page (top five, the rest behind "Show more").
+ */
+export function repTotalsByExercise(workouts) {
+  const totals = new Map()
+  for (const w of workouts || []) {
+    for (const en of w?.entries || []) {
+      for (const s of en.sets || []) {
+        if (isWarmupRow(s)) continue
+        const r = completedRepsOf(s)
+        if (r > 0) totals.set(en.id, (totals.get(en.id) || 0) + r)
+      }
+    }
+  }
+  return [...totals.entries()].map(([id, reps]) => ({ id, reps })).sort((a, b) => b.reps - a.reps || String(a.id).localeCompare(String(b.id)))
+}

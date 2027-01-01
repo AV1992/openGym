@@ -444,6 +444,7 @@ export default {
   // --- exercise detail / picker / config ---
   'Best:': 'Bestwert:',
   'Total:': 'Gesamt:',
+  'Reps by exercise': 'Wiederholungen je Übung',
   'Add to my plan': 'Zu meinem Plan',
   'How to': 'Ausführung',
   'instructions in English': 'Anleitung auf Englisch',

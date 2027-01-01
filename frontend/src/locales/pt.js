@@ -439,6 +439,7 @@ export default {
   'No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).': 'Ainda sem pesagens. Regista o teu peso para começar a curva (também perguntamos antes de cada treino).',
   'Best:': 'Melhor:',
   'Total:': 'Total:',
+  'Reps by exercise': 'Repetições por exercício',
   'Add to my plan': 'Adicionar ao meu plano',
   'How to': 'Como fazer',
   'instructions in English': 'instruções em inglês',

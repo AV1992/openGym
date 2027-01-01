@@ -441,6 +441,7 @@ export default {
   // --- exercise detail / picker / config ---
   'Best:': 'ดีที่สุด:',
   'Total:': 'รวม:',
+  'Reps by exercise': 'จำนวนครั้งต่อท่าออกกำลังกาย',
   'Add to my plan': 'เพิ่มเข้าแผนของฉัน',
   'How to': 'วิธีทำ',
   'instructions in English': 'คำแนะนำเป็นภาษาอังกฤษ',

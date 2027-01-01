@@ -437,6 +437,7 @@ export default {
   'No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).': '還沒有量體重的紀錄。記一下體重，曲線就開始了（每次訓練前我們也會問）。',
   'Best:': '最佳紀錄：',
   'Total:': '總計：',
+  'Reps by exercise': '依動作統計次數',
   'Add to my plan': '加入我的計畫',
   'How to': '動作要領',
   'instructions in English': '說明為英文',
