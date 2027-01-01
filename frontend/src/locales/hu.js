@@ -440,6 +440,8 @@ export default {
   'No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).': 'Még nincs mérés. Rögzítsd a súlyodat a görbe indításához (minden edzés előtt is megkérdezzük).',
   // --- exercise detail / picker / config ---
   'Best:': 'Legjobb:',
+  'Total:': 'Összesen:',
+  'Reps by exercise': 'Ismétlések gyakorlatonként',
   'Add to my plan': 'Hozzáadás a tervemhez',
   'How to': 'Végrehajtás',
   'instructions in English': 'az utasítások angolul',

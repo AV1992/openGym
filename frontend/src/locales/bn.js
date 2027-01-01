@@ -469,6 +469,8 @@ export default {
   '{0} to lose': '{0} কমাতে হবে',
   'No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).': 'এখনও কোনো ওজন মাপা নেই। গ্রাফ শুরু করতে আপনার ওজন লগ করুন (প্রতিটি ওয়ার্কআউটের আগেও আমরা জিজ্ঞেস করি)।',
   'Best:': 'সেরা:',
+  'Total:': 'মোট:',
+  'Reps by exercise': 'ব্যায়ামভিত্তিক পুনরাবৃত্তি',
   'Add to my plan': 'আমার প্ল্যানে যোগ করুন',
   'How to': 'কীভাবে করবেন',
   'instructions in English': 'ইংরেজিতে নির্দেশনা',

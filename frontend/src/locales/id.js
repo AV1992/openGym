@@ -469,6 +469,8 @@ export default {
   "{0} to lose": "Target turun: {0}",
   "No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).": "Belum ada catatan berat badan. Catat berat badanmu untuk memulai grafik progres (kami juga menanyakannya sebelum setiap sesi latihan).",
   "Best:": "Terbaik:",
+  "Total:": "Total:",
+  "Reps by exercise": "Repetisi per latihan",
   "Add to my plan": "Tambahkan ke rencanaku",
   "How to": "Panduan gerakan",
   "instructions in English": "instruksi dalam bahasa Inggris",

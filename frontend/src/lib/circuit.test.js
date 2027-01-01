@@ -3,7 +3,7 @@ import {
   cleanCircuit, defaultCircuit, circuitOf, setCircuit, roundsPerStation, stationsOf, stepAt, stepCount,
   startRun, tickRun, doneStep, skipStep, pauseRun, resumeRun, stopRun, leftOf, runStep, logStation,
   trimUnlogged, runResult, nextProgram, programAdvance, applyProgramAdvances, withoutAdvances, previousResult, compareResult, stationSuggestions, lockCues,
-  plannedLength, nextWorkAfter, PREP_SEC, RUNWALK, RUNWALK_WARM, rememberRegular, restoreRegular,
+  plannedLength, nextWorkAfter, PREP_SEC, RUNWALK, RUNWALK_WARM, rememberRegular, restoreRegular, setSingleEmom, emomCount, fitEmomToMembers,
 } from './circuit.js'
 import { setSupersetMeta } from './superset-meta.js'
 import { cleanupSg } from './history.ts'
@@ -329,5 +329,72 @@ describe('a distance station', () => {
     logStation(entries, st, 0, { reps: 0, w: 24, at: 5 })
     expect(entries[0].sets[0]).toMatchObject({ m: 20, w: 24, done: true })
     expect(entries[0].sets[0].r).toBeUndefined()
+  })
+})
+
+describe('setSingleEmom', () => {
+  it('makes one exercise an EMOM with one interval per set', () => {
+    const ex = [{ id: 'a', sets: 10 }]
+    expect(setSingleEmom(ex, 0, true, 'sgNEW')).toEqual({ ok: true })
+    expect(ex[0].sg).toBe('sgNEW')
+    expect(ex[0].sgCircuit).toMatchObject({ mode: 'emom', every: 60, count: 10 })
+  })
+  it('keeps the existing group id and leaves the other exercises alone', () => {
+    const ex = [{ id: 'a', sets: 3 }, { id: 'b', sets: 4 }]
+    setSingleEmom(ex, 1, true, 'sgNEW')
+    expect(ex[1].sg).toBe('sgNEW')
+    expect(ex[0].sg).toBeUndefined()
+    expect(ex[0].sgCircuit).toBeUndefined()
+  })
+  it('refuses an exercise that is part of a superset', () => {
+    const ex = [{ id: 'a', sets: 3, sg: 'g', sgCircuit: null }, { id: 'b', sets: 3, sg: 'g' }]
+    expect(setSingleEmom(ex, 0, true, 'sgNEW')).toEqual({ ok: false, reason: 'grouped' })
+    expect(ex[0].sg).toBe('g')
+  })
+  it('takes the EMOM off again and drops the group tag it created', () => {
+    const ex = [{ id: 'a', sets: 10 }]
+    setSingleEmom(ex, 0, true, 'sgNEW')
+    expect(setSingleEmom(ex, 0, false)).toEqual({ ok: true })
+    expect(ex[0].sg).toBeUndefined()
+    expect(ex[0].sgCircuit).toBeUndefined()
+  })
+  it('does nothing when turning off an exercise that is not an EMOM', () => {
+    const ex = [{ id: 'a', sets: 3 }]
+    expect(setSingleEmom(ex, 0, false)).toEqual({ ok: true })
+    expect(ex[0]).toEqual({ id: 'a', sets: 3 })
+  })
+})
+
+describe('emomCount', () => {
+  it('counts each exercise its sets, alternating', () => {
+    expect(emomCount(10, 1)).toBe(10)
+    expect(emomCount(10, 2)).toBe(20)
+    expect(emomCount(3, 3)).toBe(9)
+  })
+  it('keeps the interval count within its limit and the sets they give back', () => {
+    expect(emomCount(60, 2)).toBe(99)
+    expect(roundsPerStation({ mode: 'emom', count: emomCount(10, 2) }, 2)).toBe(10)
+  })
+})
+
+describe('fitEmomToMembers', () => {
+  it('gives two linked exercises the intervals of their sets, each its rounds', () => {
+    const ex = [{ id: 'a', sets: 10, sg: 'g', sgCircuit: { mode: 'emom', every: 60, count: 10 } }, { id: 'b', sets: 3, sg: 'g' }]
+    fitEmomToMembers(ex, 'g')
+    expect(ex[0].sgCircuit.count).toBe(20)
+    expect(ex[0].sets).toBe(10)
+    expect(ex[1].sets).toBe(10)
+    expect(ex[1].sgCircuit.count).toBe(20)
+  })
+  it('keeps a single exercise on one interval per set', () => {
+    const ex = [{ id: 'a', sets: 7, sg: 'g', sgCircuit: { mode: 'emom', every: 60, count: 20 } }]
+    fitEmomToMembers(ex, 'g')
+    expect(ex[0].sgCircuit.count).toBe(7)
+    expect(ex[0].sets).toBe(7)
+  })
+  it('leaves a group that is not an EMOM alone', () => {
+    const ex = [{ id: 'a', sets: 3, sg: 'g' }, { id: 'b', sets: 4, sg: 'g' }]
+    fitEmomToMembers(ex, 'g')
+    expect(ex.map(e => e.sets)).toEqual([3, 4])
   })
 })

@@ -456,6 +456,8 @@ export default {
   "{0} to lose": "Liko numesti {0}",
   "No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).": "Dar nėra svorio matavimų. Įrašykite savo svorį, kad pradėtumėte kurti kreivę (klausiame ir prieš kiekvieną treniruotę).",
   "Best:": "Geriausias:",
+  "Total:": "Iš viso:",
+  "Reps by exercise": "Pakartojimai pagal pratimą",
   "Add to my plan": "Pridėti prie mano plano",
   "How to": "Kaip",
   "instructions in English": "instrukcijos anglų kalba",

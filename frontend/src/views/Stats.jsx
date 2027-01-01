@@ -6,6 +6,7 @@ import { countedS } from '../lib/counted-log.js'
 import { dayPhotosOf, serverTakesDayPhotos } from '../lib/day-photos.js'
 import { EXIDX, matchExercise, betterWeight, isAssisted } from '../lib/exercises.ts'
 import { lastBW, setLabel, modeOf, effortOf, entriesForExercise, metricEntriesForExercise, metricModeForEntry, bestWeightForEntry, completedRepsOf, workoutDay, workoutAt, lifetimeVolume } from '../lib/history.ts'
+import { totalRepsOf, repTotalsByExercise } from '../lib/rep-total.js'
 import { fmtNum, fmtDate, fmtVol, fmtDur, todayISO, isoOf, weekKey, weekStartOf, exerciseNameText } from '../lib/format.ts'
 import { entryTimes, exerciseTimeRows } from '../lib/exercise-time.js'
 import { speedUnitOf, speedLabel, toSpeed } from '../lib/speed.js'
@@ -603,6 +604,9 @@ export default function Stats() {
   const photoUser = useStore(s => s.user)
   const photoConfig = useStore(s => s.config)
   const [range, setRange] = useState(90)
+  // The reps ranking (Stats): its own period, and whether the whole list is open.
+  const [rankRange, setRankRange] = useState(0)
+  const [rankAll, setRankAll] = useState(false)
   // Plan's "Weekly muscle volume" row lands here (/stats?focus=weekly-volume): the Muscles card
   // opens on Planned and scrolls into view. The router is a HashRouter, so the query sits in the
   // hash; the scroll waits a frame for the page's own scroll-to-top on navigation to happen first.
@@ -811,6 +815,8 @@ export default function Stats() {
   const showMax = maxPts.length > 0
   const maxBest = showMax ? Math.max(...maxPts.map(p => p.y)) : 0
   const maxChartPts = useMemo(() => maxPts.filter(p => p.t >= exFrom), [maxPts, exFrom])
+  // The reps this exercise did in the chosen period, the same cut the chart uses (inExRange).
+  const repTotal = curEx && curMode === 'reps' ? totalRepsOf(xw.filter(w => workoutAt(w) >= exFrom), curEx) : 0
   // Per set (issue #145): one line per set number, to see which set you drop off on — often not
   // the last. Offered once two sessions are logged and one of them has two sets or more.
   // Memoised like e1Pts: LineChart drops its hover whenever `points` changes identity.
@@ -977,7 +983,23 @@ export default function Stats() {
       <SeasonDeco spot="stats-web" />
     </div> },
       { id: 'links', node: statsLinks }]
+  const rankFrom = rangeStart(rankRange)
+  const rankRows = repTotalsByExercise(workouts.filter(w => workoutAt(w) >= rankFrom))
   const liftsItems = [
+      { id: 'reps', node: <div className="card">
+        <h2>{t('Reps by exercise')}</h2>
+        <Segmented className="seg-range" of={t('Reps by exercise')} value={rankRange} onChange={setRankRange} options={rangeOptions()} />
+        {rankRows.length ? <>
+          <ol className="rep-rank small" style={{ listStyle: 'none', padding: 0, margin: '8px 0 0' }}>
+            {(rankAll ? rankRows : rankRows.slice(0, 5)).map((r, i) => <li key={r.id} className="row between" style={{ padding: '5px 0' }}>
+              <span>{i + 1}. {exLabel(r.id)}</span><span className="dim">{r.reps} {t('reps')}</span>
+            </li>)}
+          </ol>
+          {rankRows.length > 5 && <div className="row" style={{ justifyContent: 'center', marginTop: 4 }}>
+            <Button size="sm" variant="ghost" onClick={() => setRankAll(v => !v)}>{rankAll ? t('Show less') : t('Show more')}</Button>
+          </div>}
+        </> : <div className="empty small">{t('No workouts in this period yet.')}</div>}
+      </div> },
       { id: 'progress', node: <div className="card" data-tour="stats-records">
       <SeasonDeco spot="stats-peek" />
       <h2>{t('Exercise progress')}</h2>
@@ -1020,6 +1042,8 @@ export default function Stats() {
             : onEff || onSets ? '' : <> · {t('Best:')}{' '}<b>{fmtNum(onE1 ? e1Best.est : exBest)} {onE1 ? XS.unit : exUnit}</b>
               {/* How far the formulas disagree about it (onerm.ts estimate1RMRange), muted beside it. */}
               {onE1 && e1Spread && <span className="dim e1-range"> ({isoRun(fmtNum(e1Spread.low) + '–' + fmtNum(e1Spread.high))})</span>}</>}
+          {/* Every rep done in the chosen period (lib/rep-total.js), for reps work. */}
+          {repTotal > 0 && !onSets && !onRel && !onEff && !rangeTooShort && <> · {t('Total:')}{' '}<b>{repTotal} {t('reps')}</b></>}
         </div>
         {onRel && !rangeTooShort && (() => {
           const inRange = relPts.filter(p => p.t >= exFrom)

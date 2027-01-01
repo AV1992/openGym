@@ -438,6 +438,8 @@ export default {
   '{0} to lose': '{0} घटाना बाकी',
   'No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).': 'अभी कोई वज़न दर्ज नहीं। ग्राफ़ शुरू करने के लिए वज़न दर्ज करें (हम हर वर्कआउट से पहले भी पूछते हैं)।',
   'Best:': 'सर्वश्रेष्ठ:',
+  'Total:': 'कुल:',
+  'Reps by exercise': 'व्यायाम के अनुसार दोहराव',
   'Add to my plan': 'मेरी योजना में जोड़ें',
   'How to': 'कैसे करें',
   'instructions in English': 'निर्देश अंग्रेज़ी में',

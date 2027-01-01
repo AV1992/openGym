@@ -684,3 +684,62 @@ export function circuitClock(run, now = Date.now()) {
   const paused = run.paused != null
   return { kind: restLike ? 'rest' : 'hold', endsAt: end, total, left: Math.max(1, Math.ceil((end - (paused ? run.paused : now)) / 1000)), paused }
 }
+
+/**
+ * Makes exercise `i` a one-exercise EMOM (on) or takes its clock off again (off). The EMOM's
+ * intervals are its sets, so the group gets one interval per set. Refuses (ok: false) when the
+ * exercise shares its group with a neighbour or another member: those are edited as a group.
+ * `newSg` names the group an exercise without one gets.
+ */
+export function setSingleEmom(ex, i, on, newSg) {
+  const e = ex?.[i]
+  if (!e) return { ok: false, reason: 'missing' }
+  const members = e.sg ? ex.filter(x => x && x.sg === e.sg).length : 0
+  const sharedWithNeighbour = !!e.sg && (ex[i - 1]?.sg === e.sg || ex[i + 1]?.sg === e.sg)
+  const isEmom = cleanCircuit(e.sgCircuit)?.mode === 'emom'
+  if (on) {
+    if (sharedWithNeighbour || members > 1) return { ok: false, reason: 'grouped' }
+    const sg = e.sg || newSg
+    if (!sg) return { ok: false, reason: 'no-group-id' }
+    e.sg = sg
+    setCircuit(ex, sg, { ...defaultCircuit('emom'), count: Math.max(1, Math.round(Number(e.sets) || 1)) })
+    return { ok: true }
+  }
+  if (!isEmom) return { ok: true }
+  if (sharedWithNeighbour || members > 1) return { ok: false, reason: 'grouped' }
+  delete e.sgCircuit
+  delete e.sg
+  delete e.sgName
+  delete e.sgRest
+  delete e.sgGap
+  return { ok: true }
+}
+
+/**
+ * The intervals an EMOM needs for `sets` rounds of each of `stations` exercises. They alternate
+ * (interval n is station n mod stations), so every exercise gets its sets: 10 each over two is 20.
+ */
+export function emomCount(sets, stations) {
+  const n = Math.max(1, Math.round(Number(stations)) || 1)
+  const s = Math.max(1, Math.round(Number(sets)) || 1)
+  return clampInt(s * n, LIMITS.count)
+}
+
+/**
+ * Fits an EMOM group to its members after they were linked or unlinked: the intervals come from
+ * the members' sets (the largest sets, since the EMOM gives every station the same rounds), and
+ * every member gets those rounds, so the list shows what the session will run. A group that is
+ * not an EMOM is left alone.
+ */
+export function fitEmomToMembers(ex, sg) {
+  if (!sg) return ex
+  const members = ex.filter(e => e && e.sg === sg)
+  const circ = cleanCircuit(members.find(e => e.sgCircuit)?.sgCircuit)
+  if (!members.length || !circ || circ.mode !== 'emom') return ex
+  const sets = Math.max(...members.map(e => Math.max(1, Math.round(Number(e.sets)) || 1)))
+  const count = emomCount(sets, members.length)
+  setCircuit(ex, sg, { ...circ, count })
+  const rounds = roundsPerStation({ ...circ, count }, members.length)
+  for (const e of members) e.sets = rounds
+  return ex
+}

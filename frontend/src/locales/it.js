@@ -440,6 +440,8 @@ export default {
   '{0} to lose': '{0} da perdere',
   'No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).': 'Nessuna pesata ancora. Registra il tuo peso per far partire la curva (te lo chiediamo anche prima di ogni allenamento).',
   'Best:': 'Record:',
+  'Total:': 'Totale:',
+  'Reps by exercise': 'Ripetizioni per esercizio',
   'Add to my plan': 'Aggiungi al mio piano',
   'How to': 'Esecuzione',
   'instructions in English': 'istruzioni in inglese',

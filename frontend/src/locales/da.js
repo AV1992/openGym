@@ -465,6 +465,8 @@ export default {
   "{0} to lose": "{0} at tabe",
   "No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).": "Ingen indvejninger endnu. Log din vægt for at starte kurven (vi spørger også før hvert pas).",
   "Best:": "Bedste:",
+  "Total:": "I alt:",
+  "Reps by exercise": "Gentagelser pr. øvelse",
   "Add to my plan": "Tilføj til min plan",
   "How to": "Udførelse",
   "instructions in English": "instruktioner på engelsk",

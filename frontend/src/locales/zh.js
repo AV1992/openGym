@@ -438,6 +438,8 @@ export default {
   '{0} to lose': '还需减重 {0}',
   'No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).': '还没有称重记录。记一下体重，曲线就开始了（每次训练前我们也会问）。',
   'Best:': '最佳：',
+  'Total:': '总计：',
+  'Reps by exercise': '按动作统计次数',
   'Add to my plan': '加入我的计划',
   'How to': '动作要领',
   'instructions in English': '说明为英文',

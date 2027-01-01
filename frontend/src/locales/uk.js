@@ -429,6 +429,8 @@ export default {
   '{0} to lose': 'скинути {0}',
   'No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).': 'Записів поки немає. Внеси вагу, щоб почати криву (ми також питаємо перед кожним тренуванням).',
   'Best:': 'Рекорд:',
+  'Total:': 'Усього:',
+  'Reps by exercise': 'Повторення за вправами',
   'Add to my plan': 'Додати в мій план',
   'How to': 'Техніка виконання',
   'instructions in English': 'інструкції англійською',
