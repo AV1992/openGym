@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { supersetGapFor, supersetGapRest, insertionIndexAfterCurrentUnit, nextUnfinishedUnit, setProgressHighWater, supersetFlowStep, restAfterSet, restOnRecheck, restSecFor, warmupRestSecFor, sideRestFor, ownSetRest, ownExerciseRest, stepUnitIndex, advanceAfterTimedRest, transitionRestFor } from './supersetFlow.js'
+import { emomBlockRest, groupMembers, supersetGapFor, supersetGapRest, insertionIndexAfterCurrentUnit, nextUnfinishedUnit, setProgressHighWater, supersetFlowStep, restAfterSet, restOnRecheck, restSecFor, warmupRestSecFor, sideRestFor, ownSetRest, ownExerciseRest, stepUnitIndex, advanceAfterTimedRest, transitionRestFor } from './supersetFlow.js'
 
 const entry = done => ({ sets: done.map(value => ({ done: value })) })
 
@@ -401,5 +401,31 @@ describe('a short rest between the members of a superset (#1656)', () => {
   it('leaves the round rest as it was', () => {
     const entries = [member([true, false], { sgGap: 15, sgRest: 90 }), member([false, false], { sgGap: 15, sgRest: 90 })]
     expect(restSecFor(entries, [0, 1], 60)).toBe(90)
+  })
+})
+
+describe('emomBlockRest', () => {
+  const e = (t = {}) => ({ target: t })
+  it('rests the time set on the exercise', () => {
+    expect(emomBlockRest([e({ nextRestSec: 90 }), e()], [0, 1], 60)).toBe(90)
+  })
+  it('falls back to the profile time when the exercises say nothing', () => {
+    expect(emomBlockRest([e(), e()], [0, 1], 60)).toBe(60)
+  })
+  it('does not rest when the profile has no timer and nothing is set', () => {
+    expect(emomBlockRest([e(), e()], [0, 1], null)).toBe(0)
+    expect(emomBlockRest([e(), e()], [0, 1], 0)).toBe(0)
+  })
+  it('honours "No timer" on an exercise', () => {
+    expect(emomBlockRest([e({ nextRestOff: true })], [0], 60)).toBe(0)
+  })
+})
+
+describe('groupMembers', () => {
+  it('lists the entries of one group in order', () => {
+    const entries = [{ sg: 'a' }, { sg: 'b' }, { sg: 'a' }, {}]
+    expect(groupMembers(entries, 'a')).toEqual([0, 2])
+    expect(groupMembers(entries, 'zz')).toEqual([])
+    expect(groupMembers(entries, null)).toEqual([])
   })
 })

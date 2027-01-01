@@ -16,6 +16,7 @@ import {
 } from '../lib/circuit.js'
 import { cueWords } from '../lib/circuit-copy.js'
 import { supersetMeta } from '../lib/superset-meta.js'
+import { emomBlockRest, groupMembers } from '../lib/supersetFlow.js'
 import { modeOf, supersetUnits } from '../lib/history.ts'
 import { EXIDX } from '../lib/exercises.ts'
 import { exerciseNameText } from '../lib/format.ts'
@@ -159,7 +160,10 @@ export const useCircuit = create((set, get) => ({
         // The station the clock caught you in: its reps are asked for before the result is kept.
         const p = run.partial
         if (p && run.stations[p.m]?.mode === 'reps' && (run.cfg.mode === 'amrap' || end.reason === 'stopped')) set({ ask: { m: p.m } })
-        else get().finish()
+        else {
+          get().finish()
+          if (end.reason === 'done') get().startBlockRest(run)
+        }
       }
     }
   },
@@ -245,6 +249,21 @@ export const useCircuit = create((set, get) => ({
     })
     set({ ask: null, result })
     save(null)
+  },
+
+  /**
+   * The pause into the next exercise after an EMOM block ended on its own (lib/supersetFlow.js
+   * emomBlockRest). It starts on the group's last member, as a set's rest does, so the rest-end
+   * advance finds the unit. Not for a run that was stopped, discarded or restored.
+   */
+  startBlockRest(run) {
+    const A = S()?.active
+    if (!run || run.cfg?.mode !== 'emom' || !A || !run.sg) return
+    const members = groupMembers(A.entries, run.sg)
+    if (!members.length) return
+    const last = members[members.length - 1]
+    const sec = emomBlockRest(A.entries, members, S()?.nextRestSec)
+    if (sec > 0 && last + 1 < A.entries.length) useUI.getState().startRest(sec, last, { rest: 'exercise' })
   },
 
   /** The workout is being finished with the clock still going: it stops, and what was done is kept. */
