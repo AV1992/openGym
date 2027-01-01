@@ -2788,6 +2788,10 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
   // picks it is offered only where the exercise may stand alone (not inside a superset).
   const wasEmom = cleanCircuit(seedStored?.sgCircuit)?.mode === 'emom'
   const [emom, setEmom] = useState(wasEmom)
+  // In an EMOM the intervals are the rhythm: its sets have no rests of their own and no warm-up
+  // sets (lib/circuit.js stepAt). The pause into the next exercise stays; the rest rows go.
+  // Also for a member of an EMOM group opened from the routine, where the row is not offered.
+  const inEmom = !cardioEx && emom
   // Cardio keeps its own duration+speed form; the reps/time choice (issue #16) is offered for
   // everything else, which is where the gap was — planks, hangs, wall sits, loaded carries.
   // A cardio exercise gets Cardio as a third choice, and a slot that picked Reps or Time says so
@@ -3169,7 +3173,7 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
         warm-up by hand, every time. Cardio is excluded because an interval plan has no load to
         ramp. Rest-pause gets them too: its activation set is the work set now (#1252), so it has
         no warm-up of its own any more. */}
-    {!cardio && <WarmupConfig st={st} ex={ex} c={c} setC={setC} />}
+    {!cardio && !inEmom && <WarmupConfig st={st} ex={ex} c={c} setC={setC} />}
     {mode === 'time' && !bw && <div className="small dim" style={{ marginBottom: 18 }}>
       {t('A timer runs while you hold the set. Leave the weight at 0 for bodyweight holds.')}
     </div>}
@@ -3178,6 +3182,7 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
         and a cardio interval all rest — they just do not all want the same break. */}
     {/* The default rest, no timer, or a time of its own: the warm-ups' three choices. The wheel
         opens on the rest that applies now (#735), and 0:00 on it is no timer. */}
+    {!inEmom && <>
     <div className="sect-b cfg-rest" style={{ marginBottom: 6 }}>
       <Row icon="timer" iconTint="var(--orange)" title={t('Rest for this exercise')} accessory="chevron"
         value={c.restSec > 0 ? fmtRest(c.restSec) : c.restOff === true ? t('No timer') : restLikeAll}
@@ -3196,6 +3201,7 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
     <div className="small dim" style={{ marginBottom: 18 }}>
       {t('Rest after each set of this exercise. No timer means no countdown, you go when you’re ready.')}
     </div>
+    </>}
     {/* The rest after this exercise's last set, into the next one (D#487). */}
     {<>
       <div className="sect-b cfg-rest" style={{ marginBottom: 6 }}>
@@ -3219,7 +3225,7 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
     </>}
     {/* The warm-ups' own rest: the profile's or like the work sets (no field, as always), no timer,
         or a time of their own. The last warm-up still rests the full work rest before the first work set. */}
-    {!cardio && <>
+    {!cardio && !inEmom && <>
       <div className="sect-b cfg-rest" style={{ marginBottom: 6 }}>
         <Row icon="timer" iconTint="var(--yellow)" title={t('Rest between warm-ups')} accessory="chevron"
           value={c.warmupRestOff === true ? t('No timer') : c.warmupRestSec > 0 ? fmtRest(c.warmupRestSec) : warmLikeAll}

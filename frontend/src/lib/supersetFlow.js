@@ -272,3 +272,13 @@ export function restKindAfter({ row, unitDone = false, superset = false }) {
   if (row && isWarmupRow(row)) return 'warmup'
   return 'work'
 }
+
+/**
+ * The pause after an EMOM block, before the next exercise. An EMOM has no rests of its own (its
+ * intervals are the rhythm), so "like the work sets" (null) means no pause here: only a time set
+ * on its exercises or in the profile rests. Returns seconds, 0 for none.
+ */
+export function emomBlockRest(entries, unit, profileSec) {
+  const r = transitionRestFor(entries, unit, profileSec)
+  return r && r > 0 ? r : 0
+}

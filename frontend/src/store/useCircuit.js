@@ -16,6 +16,7 @@ import {
 } from '../lib/circuit.js'
 import { cueWords } from '../lib/circuit-copy.js'
 import { supersetMeta } from '../lib/superset-meta.js'
+import { emomBlockRest } from '../lib/supersetFlow.js'
 import { modeOf, supersetUnits } from '../lib/history.ts'
 import { EXIDX } from '../lib/exercises.ts'
 import { exerciseNameText } from '../lib/format.ts'
@@ -225,6 +226,8 @@ export const useCircuit = create((set, get) => ({
     if (!run || !run.ended) return
     const ask = get().ask
     const A0 = S()?.active
+    // The pause into the next exercise after an EMOM block (lib/supersetFlow.js emomBlockRest).
+    const blockRest = run.cfg?.mode === 'emom' && A0 ? emomBlockRest(A0.entries, run.unit, S()?.nextRestSec) : 0
     const name = A0 ? supersetMeta(A0.entries, run.unit, { onTarget: true }).name : ''
     const result = runResult(run, { partialReps: ask ? partialReps : 0, name })
     useStore.getState().update(s => {
@@ -245,6 +248,12 @@ export const useCircuit = create((set, get) => ({
     })
     set({ ask: null, result })
     save(null)
+    const A1 = S()?.active
+    if (blockRest > 0 && A1 && run.sg) {
+      const members = A1.entries.map((e, i) => (e?.sg === run.sg ? i : -1)).filter(i => i >= 0)
+      const next = members.length ? members[members.length - 1] + 1 : -1
+      if (next > 0 && next < A1.entries.length) useUI.getState().startRest(blockRest, next, { rest: 'exercise' })
+    }
   },
 
   /** The workout is being finished with the clock still going: it stops, and what was done is kept. */
