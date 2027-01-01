@@ -7,8 +7,8 @@ import { exOr } from '../lib/exercises.ts'
 import { activeProfile, exAvailable } from '../lib/equipment.js'
 import { uid, exerciseNameText, todayISO } from '../lib/format.ts'
 import { EXIDX } from '../lib/exercises.ts'
-import { routineExport } from '../lib/routine-export.js'
-import { MOBILE, shareExport } from '../lib/mobile.js'
+import { routineExport, exportFileName } from '../lib/routine-export.ts'
+import { saveTextFile } from '../lib/save-text.ts'
 import { t, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
 import { nameIn, said } from '../lib/a11y-name.js'
 import { supersetUnits, moveRoutineEntry, cleanupSg, exLine, pickedExerciseConfig } from '../lib/history.ts'
@@ -456,14 +456,17 @@ export default function RoutineEdit() {
   // Android's print manager refuses a job without a name. The editor never leaves a name blank,
   // but a routine that arrived from an import or another client may have none.
   const printRoutine = () => printPlanSheet({ routineId: id, name: r.name || t('Routine') })
-  // The routine as a JSON file (lib/routine-export.js): a plain document another tool can read.
+  // The routine as a JSON file (lib/routine-export.ts): a plain document another tool can read.
   // On the phones the file goes to the share sheet; on the web it is downloaded.
   const exportRoutineJson = async () => {
     const S = useStore.getState().S
     const json = JSON.stringify(routineExport(r, S, { exercise: id => EXIDX[id] || null }), null, 2)
-    const name = 'opengym-' + ((r.name || 'routine').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'routine') + '-' + todayISO() + '.json'
-    if (MOBILE) { try { await shareExport(json, name) } catch { /* share sheet dismissed */ } return }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' })); a.download = name; a.click(); URL.revokeObjectURL(a.href)
+    try {
+      await saveTextFile(json, exportFileName(r.name, todayISO()), 'application/json')
+    } catch (e) {
+      // A dismissed share sheet rejects too; only a real failure gets a message.
+      if (e?.name !== 'AbortError') toast(t('Could not save'))
+    }
   }
   const toggleLink = i => edit(ex => {
     if (i < 1) return

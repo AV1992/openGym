@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { routineExport, ROUTINE_EXPORT_FORMAT, ROUTINE_EXPORT_VERSION } from './routine-export.js'
+import { routineExport, exportFileName, ROUTINE_EXPORT_FORMAT, ROUTINE_EXPORT_VERSION } from './routine-export.ts'
 
 const catalogue = {
   '0652': { n: 'Pull-up', bp: 'back', eq: 'body weight', tg: 'lats', sm: ['biceps'] },
@@ -20,7 +20,7 @@ describe('routineExport', () => {
     expect(out.routine).toEqual({ name: 'EMOM', note: 'Focus on form', folder: 'Block 1', progression: 'linear', exerciseCount: 1 })
     expect(out.exercises).toEqual([{
       position: 1,
-      exercise: { id: '0652', name: 'Pull-up', bodyPart: 'back', equipment: 'body weight', targetMuscle: 'lats', secondaryMuscles: ['biceps'] },
+      exercise: { id: '0652', name: 'Pull-up', bodyPart: 'back', equipment: 'body weight', targetMuscle: 'lats' },
       mode: 'reps', sets: 10, reps: 3, bodyweight: true,
     }])
   })
@@ -104,5 +104,16 @@ describe('routineExport', () => {
     expect(out.exercises[0].circuit).toEqual({ mode: 'amrap', capSeconds: 600 })
     expect(out.exercises[1].circuit).toEqual({ mode: 'intervals', workSeconds: 20, restSeconds: 10, rounds: 8 })
     expect(out.exercises[2].circuit).toEqual({ mode: 'circuit', rounds: 3, gapSeconds: 30 })
+  })
+})
+
+describe('exportFileName', () => {
+  it('folds accents and keeps letters and digits', () => {
+    expect(exportFileName('Rückenübung', '2027-01-02')).toBe('opengym-ruckenubung-2027-01-02.json')
+    expect(exportFileName('Beine Übung 2', '2027-01-02')).toBe('opengym-beine-ubung-2-2027-01-02.json')
+  })
+  it('falls back to a generic name when nothing is left', () => {
+    expect(exportFileName('  ', '2027-01-02')).toBe('opengym-routine-2027-01-02.json')
+    expect(exportFileName(undefined, '2027-01-02')).toBe('opengym-routine-2027-01-02.json')
   })
 })
