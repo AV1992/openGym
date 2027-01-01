@@ -55,4 +55,40 @@ describe('routineExport', () => {
     expect(unknown.exercises[0].exercise.name).toBe('zzz')
     expect(unknown.weightUnit).toBe('kg')
   })
+  it('keeps the settings a slot carries: rests, progression, cardio, programmes and substitutes', () => {
+    const routine = { name: 'All', ex: [
+      { id: '0652', sets: 4, reps: 6, repsMin: 5, restSec: 150, warmupSets: 2, prog: 'double', inc: 2.5, side: true, note: 'Pause' },
+      { id: 'run', mode: 'cardio', min: 20, speed: 9, incline: 1, sets: 1 },
+      { id: '0662', sets: 5, reps: 5, tm: 100, tmU: 'kg', tmInc: 2.5, accPct: 70, backoff: true, backoffPct: 80, backoffReps: 8, subs: ['0652'], subCfg: { '0652': { sets: 3 } }, bands: ['light'], preType: { sets: 3 }, _ts: 123 },
+    ] }
+    const S = { unit: 'kg', speedUnit: 'mph' }
+    const out = routineExport(routine, S, { exercise: lookup, now })
+    expect(out.exercises[0]).toMatchObject({ restSeconds: 150, warmupSets: 2, progression: 'double', progressionStep: 2.5, progressionStepUnit: 'kg', perSide: true, note: 'Pause' })
+    expect(out.exercises[1]).toMatchObject({ mode: 'cardio', cardio: { minutes: 20, speed: 9, speedUnit: 'mph', incline: 1 } })
+    expect(out.exercises[2]).toMatchObject({
+      trainingMax: { value: 100, unit: 'kg', increment: 2.5 },
+      accumulation: { percent: 70 },
+      backOff: { percent: 80, reps: 8 },
+      bands: ['light'],
+      substitutes: [{ id: '0652', name: 'Pull-up' }],
+      substituteSettings: { '0652': { sets: 3 } },
+    })
+  })
+  it('drops bookkeeping and the pre-set, and keeps any other slot key as it is', () => {
+    const routine = { name: 'Raw', ex: [{ id: '0652', sets: 3, reps: 5, _ts: 1, preType: { sets: 3 }, someFutureKey: { a: 1 } }] }
+    const out = routineExport(routine, { unit: 'kg' }, { exercise: lookup, now })
+    expect(out.exercises[0].other).toEqual({ someFutureKey: { a: 1 } })
+    expect(JSON.stringify(out)).not.toContain('preType')
+    expect(JSON.stringify(out)).not.toContain('_ts')
+  })
+  it('gives the group name, rest and circuit to its first member only', () => {
+    const routine = { name: 'G', ex: [
+      { id: '0652', sets: 3, reps: 8, sg: 'g', sgName: 'Pull', sgRest: 90, sgCircuit: { mode: 'circuit', rounds: 3 } },
+      { id: '0662', sets: 3, reps: 8, sg: 'g', sgName: 'Pull', sgRest: 90, sgCircuit: { mode: 'circuit', rounds: 3 } },
+    ] }
+    const out = routineExport(routine, { unit: 'kg' }, { exercise: lookup, now })
+    expect(out.exercises[0]).toMatchObject({ groupName: 'Pull', groupRestSeconds: 90, circuit: { mode: 'circuit', rounds: 3 } })
+    expect(out.exercises[1].groupName).toBeUndefined()
+    expect(out.exercises[1].circuit).toBeUndefined()
+  })
 })

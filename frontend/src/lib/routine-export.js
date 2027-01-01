@@ -21,24 +21,47 @@ function groupLetters(ex) {
   return letters
 }
 
+// Slot keys the export names itself, and keys it leaves out: the sets that group exercises
+// (sg, sgCircuit and the group's name and rests are written by the group itself), and bookkeeping.
+const NAMED = new Set(['id', 'sets', 'reps', 'repsMin', 'setsMax', 'sec', 'm', 'weight', 'mode', 'bodyweight', 'side',
+  'note', 'sg', 'sgCircuit', 'sgName', 'sgRest', 'sgGap', 'prog', 'inc', 'restSec', 'repHold', 'warmup', 'warmupRows',
+  'warmupSets', 'bands', 'min', 'speed', 'incline', 'tm', 'tmU', 'tmInc', 'accPct', 'intSets', 'intReps', 'intPct',
+  'intWins', 'backoff', 'backoffPct', 'backoffReps', 'lastToFailure', 'failureSets', 'intensifier', 'pyramid', 'subs',
+  'subCfg'])
+const INTERNAL = new Set(['_ts', '_f', 'preType'])
+
 export function routineExport(routine, S, { exercise = () => null, now = new Date() } = {}) {
   const unit = S?.unit === 'lb' ? 'lb' : 'kg'
+  const speedUnit = S?.speedUnit === 'mph' ? 'mph' : 'kmh'
   const slots = Array.isArray(routine?.ex) ? routine.ex.filter(Boolean) : []
   const letters = groupLetters(slots)
   const customName = id => {
     const c = (S?.customEx || []).find(x => x?.id === id)
     return c ? (c.n || c.name || null) : null
   }
+  const nameOf = id => {
+    const info = exercise(id) || {}
+    return { id, name: info.n || customName(id) || id, info }
+  }
 
   const exercises = slots.map((s, i) => {
-    const info = exercise(s.id) || {}
+    const { info } = nameOf(s.id)
     const circuit = s.sg ? cleanCircuit(s.sgCircuit) : null
     const weight = Number(s.weight)
+    const first = !i || slots[i - 1]?.sg !== s.sg
+    const other = {}
+    for (const [k, v] of Object.entries(s)) if (!NAMED.has(k) && !INTERNAL.has(k) && v !== undefined) other[k] = v
+    const cardio = clean({
+      minutes: s.min,
+      speed: s.speed,
+      speedUnit: s.speed ? speedUnit : undefined,
+      incline: s.incline,
+    })
     return clean({
       position: i + 1,
       exercise: clean({
         id: s.id,
-        name: info.n || customName(s.id) || s.id,
+        name: nameOf(s.id).name,
         bodyPart: info.bp,
         equipment: info.eq,
         targetMuscle: info.tg,
@@ -54,14 +77,38 @@ export function routineExport(routine, S, { exercise = () => null, now = new Dat
       weight: weight > 0 ? weight : undefined,
       weightUnit: weight > 0 ? unit : undefined,
       bodyweight: s.bodyweight ? true : undefined,
+      perSide: s.side ? true : undefined,
+      restSeconds: s.restSec,
+      repHoldSeconds: s.repHold,
+      warmupSets: s.warmupSets,
+      warmup: s.warmup,
+      warmupRows: Array.isArray(s.warmupRows) && s.warmupRows.length ? s.warmupRows : undefined,
+      progression: s.prog || undefined,
+      progressionStep: s.inc,
+      progressionStepUnit: s.inc ? unit : undefined,
+      bands: Array.isArray(s.bands) && s.bands.length ? s.bands : undefined,
+      cardio: Object.keys(cardio).length ? cardio : undefined,
+      trainingMax: s.tm ? clean({ value: s.tm, unit: s.tmU || unit, increment: s.tmInc }) : undefined,
+      accumulation: s.accPct ? { percent: s.accPct } : undefined,
+      intensification: s.intSets ? clean({ sets: s.intSets, reps: s.intReps, percent: s.intPct, sessionsToRaise: s.intWins }) : undefined,
+      backOff: s.backoff ? clean({ percent: s.backoffPct, reps: s.backoffReps }) : undefined,
+      toFailure: s.lastToFailure || s.failureSets ? clean({ lastSet: s.lastToFailure ? true : undefined, sets: s.failureSets || undefined }) : undefined,
+      intensifier: s.intensifier || undefined,
+      pyramid: s.pyramid || undefined,
+      substitutes: Array.isArray(s.subs) && s.subs.length ? s.subs.map(id => ({ id, name: nameOf(id).name })) : undefined,
+      substituteSettings: s.subCfg && Object.keys(s.subCfg).length ? s.subCfg : undefined,
       group: s.sg ? letters.get(s.sg) : undefined,
-      circuit: circuit && (!i || slots[i - 1]?.sg !== s.sg) ? clean({
+      groupName: s.sg && first ? (s.sgName || undefined) : undefined,
+      groupRestSeconds: s.sg && first ? (s.sgRest || undefined) : undefined,
+      groupGapSeconds: s.sg && first ? (s.sgGap || undefined) : undefined,
+      circuit: circuit && first ? clean({
         mode: circuit.mode,
         everySeconds: circuit.every,
         intervals: circuit.count,
         rounds: circuit.rounds,
       }) : undefined,
       note: s.note || undefined,
+      other: Object.keys(other).length ? other : undefined,
     })
   })
 
