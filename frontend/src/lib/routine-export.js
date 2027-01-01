@@ -6,6 +6,7 @@
 // `exercise(id)` gives the catalogue record (or the user's own exercise) for a slot's id, so the
 // module stays free of the library and is tested on its own (routine-export.test.js).
 import { cleanCircuit } from './circuit.js'
+import { toSpeed } from './speed.js'
 
 export const ROUTINE_EXPORT_FORMAT = 'opengym-routine'
 export const ROUTINE_EXPORT_VERSION = 1
@@ -53,7 +54,8 @@ export function routineExport(routine, S, { exercise = () => null, now = new Dat
     for (const [k, v] of Object.entries(s)) if (!NAMED.has(k) && !INTERNAL.has(k) && v !== undefined) other[k] = v
     const cardio = clean({
       minutes: s.min,
-      speed: s.speed,
+      // Stored in km/h; shown in the profile's speed unit, the way the app shows it (lib/speed.js).
+      speed: s.speed ? toSpeed(s.speed, speedUnit) : undefined,
       speedUnit: s.speed ? speedUnit : undefined,
       incline: s.incline,
     })
@@ -106,6 +108,12 @@ export function routineExport(routine, S, { exercise = () => null, now = new Dat
         everySeconds: circuit.every,
         intervals: circuit.count,
         rounds: circuit.rounds,
+        capSeconds: circuit.cap,
+        workSeconds: circuit.work,
+        restSeconds: circuit.rest,
+        gapSeconds: circuit.gap,
+        program: circuit.program,
+        level: circuit.level,
       }) : undefined,
       note: s.note || undefined,
       other: Object.keys(other).length ? other : undefined,

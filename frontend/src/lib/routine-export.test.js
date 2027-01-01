@@ -64,7 +64,10 @@ describe('routineExport', () => {
     const S = { unit: 'kg', speedUnit: 'mph' }
     const out = routineExport(routine, S, { exercise: lookup, now })
     expect(out.exercises[0]).toMatchObject({ restSeconds: 150, warmupSets: 2, progression: 'double', progressionStep: 2.5, progressionStepUnit: 'kg', perSide: true, note: 'Pause' })
-    expect(out.exercises[1]).toMatchObject({ mode: 'cardio', cardio: { minutes: 20, speed: 9, speedUnit: 'mph', incline: 1 } })
+    // 9 km/h is stored; in a profile on mph it is written as mph, not as the stored 9.
+    expect(out.exercises[1]).toMatchObject({ mode: 'cardio', cardio: { minutes: 20, speed: 5.59, speedUnit: 'mph', incline: 1 } })
+    const kmh = routineExport({ name: 'K', ex: [{ id: 'run', mode: 'cardio', min: 10, speed: 9, sets: 1 }] }, { unit: 'kg', speedUnit: 'kmh' }, { exercise: lookup, now })
+    expect(kmh.exercises[0].cardio).toMatchObject({ speed: 9, speedUnit: 'kmh' })
     expect(out.exercises[2]).toMatchObject({
       trainingMax: { value: 100, unit: 'kg', increment: 2.5 },
       accumulation: { percent: 70 },
@@ -90,5 +93,16 @@ describe('routineExport', () => {
     expect(out.exercises[0]).toMatchObject({ groupName: 'Pull', groupRestSeconds: 90, circuit: { mode: 'circuit', rounds: 3 } })
     expect(out.exercises[1].groupName).toBeUndefined()
     expect(out.exercises[1].circuit).toBeUndefined()
+  })
+  it('keeps the settings of every circuit mode, not only the rounds', () => {
+    const routine = { name: 'C', ex: [
+      { id: '0652', sets: 1, reps: 10, sg: 'a', sgCircuit: { mode: 'amrap', cap: 600 } },
+      { id: '0662', sets: 1, reps: 10, sg: 'b', sgCircuit: { mode: 'intervals', work: 20, rest: 10, rounds: 8 } },
+      { id: '0652', sets: 1, reps: 10, sg: 'c', sgCircuit: { mode: 'circuit', rounds: 3, gap: 30 } },
+    ] }
+    const out = routineExport(routine, { unit: 'kg' }, { exercise: lookup, now })
+    expect(out.exercises[0].circuit).toEqual({ mode: 'amrap', capSeconds: 600 })
+    expect(out.exercises[1].circuit).toEqual({ mode: 'intervals', workSeconds: 20, restSeconds: 10, rounds: 8 })
+    expect(out.exercises[2].circuit).toEqual({ mode: 'circuit', rounds: 3, gapSeconds: 30 })
   })
 })
