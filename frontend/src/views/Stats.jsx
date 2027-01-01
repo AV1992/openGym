@@ -990,9 +990,9 @@ export default function Stats() {
         <h2>{t('Reps by exercise')}</h2>
         <Segmented className="seg-range" of={t('Reps by exercise')} value={rankRange} onChange={setRankRange} options={rangeOptions()} />
         {rankRows.length ? <>
-          <ol className="rep-rank" style={{ listStyle: 'none', padding: 0, margin: '8px 0 0' }}>
-            {(rankAll ? rankRows : rankRows.slice(0, 5)).map((r, i) => <li key={r.id} className="row between" style={{ padding: '6px 0' }}>
-              <span>{i + 1}. {exLabel(r.id)}</span><b>{r.reps} {t('reps')}</b>
+          <ol className="rep-rank small" style={{ listStyle: 'none', padding: 0, margin: '8px 0 0' }}>
+            {(rankAll ? rankRows : rankRows.slice(0, 5)).map((r, i) => <li key={r.id} className="row between" style={{ padding: '5px 0' }}>
+              <span>{i + 1}. {exLabel(r.id)}</span><span className="dim">{r.reps} {t('reps')}</span>
             </li>)}
           </ol>
           {rankRows.length > 5 && <div className="row" style={{ justifyContent: 'center', marginTop: 4 }}>
