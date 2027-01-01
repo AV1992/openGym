@@ -2788,15 +2788,16 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
   // picks it is offered only where the exercise may stand alone (not inside a superset).
   const wasEmom = cleanCircuit(seedStored?.sgCircuit)?.mode === 'emom'
   const [emom, setEmom] = useState(wasEmom)
-  // In an EMOM the intervals are the rhythm: its sets have no rests of their own and no warm-up
-  // sets (lib/circuit.js stepAt). The pause into the next exercise stays; the rest rows go.
-  // Also for a member of an EMOM group opened from the routine, where the row is not offered.
-  const inEmom = !cardioEx && emom
   // Cardio keeps its own duration+speed form; the reps/time choice (issue #16) is offered for
   // everything else, which is where the gap was — planks, hangs, wall sits, loaded carries.
   // A cardio exercise gets Cardio as a third choice, and a slot that picked Reps or Time says so
   // in its `mode` (modeOf reads it before the body part).
   const mode = modeOf({ ...c, id: ex.id })
+  // In an EMOM the intervals are the rhythm: its sets have no rests of their own and no warm-up
+  // sets (lib/circuit.js stepAt). The pause into the next exercise stays; the rest rows go. Only
+  // for reps: a time or distance exercise is not an interval block. Also for a member of an EMOM
+  // group opened from the routine, where the row is not offered.
+  const inEmom = !cardioEx && emom && (mode === 'reps' || !mode)
   const cardio = cardioEx && mode === 'cardio'
   // Any change made on the sheet marks it changed (#1079). In a live workout (`keepOnClose`) a
   // changed sheet is saved however it closes: swiped away, Back, the backdrop, not only with the
@@ -2898,7 +2899,7 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
   const saveAs = out => {
     const target = storedTarget(useStore.getState().S, ex.id, out, seedStored)
     // The EMOM flag goes along only when it is on or was on: a plain exercise saves as it always did.
-    return emomOk && !cardioEx && (emom || wasEmom) ? onSave(target, { emom }) : onSave(target)
+    return emomOk && !cardioEx && (emom || wasEmom) ? onSave(target, { emom: inEmom }) : onSave(target)
   }
   const save = () => {
     if (progressionStepInvalid) return
@@ -3206,7 +3207,7 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
     {<>
       <div className="sect-b cfg-rest" style={{ marginBottom: 6 }}>
         <Row icon="timer" iconTint="var(--teal)" title={t('Rest before the next exercise')} accessory="chevron"
-          value={c.nextRestOff === true ? t('No timer') : c.nextRestSec > 0 ? fmtRest(c.nextRestSec) : nextLikeAll}
+          value={c.nextRestOff === true ? t('No timer') : c.nextRestSec > 0 ? fmtRest(c.nextRestSec) : inEmom ? t('Off') : nextLikeAll}
           onClick={() => menuSheet({
             title: t('Rest before the next exercise'),
             items: [

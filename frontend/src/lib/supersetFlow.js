@@ -282,3 +282,9 @@ export function emomBlockRest(entries, unit, profileSec) {
   const r = transitionRestFor(entries, unit, profileSec)
   return r && r > 0 ? r : 0
 }
+
+/** The entry indices of a group, in order. Its members sit next to each other in a routine. */
+export function groupMembers(entries, sg) {
+  if (!sg || !Array.isArray(entries)) return []
+  return entries.map((e, i) => (e?.sg === sg ? i : -1)).filter(i => i >= 0)
+}

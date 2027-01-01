@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emomBlockRest, supersetGapFor, supersetGapRest, insertionIndexAfterCurrentUnit, nextUnfinishedUnit, setProgressHighWater, supersetFlowStep, restAfterSet, restOnRecheck, restSecFor, warmupRestSecFor, sideRestFor, ownSetRest, ownExerciseRest, stepUnitIndex, advanceAfterTimedRest, transitionRestFor } from './supersetFlow.js'
+import { emomBlockRest, groupMembers, supersetGapFor, supersetGapRest, insertionIndexAfterCurrentUnit, nextUnfinishedUnit, setProgressHighWater, supersetFlowStep, restAfterSet, restOnRecheck, restSecFor, warmupRestSecFor, sideRestFor, ownSetRest, ownExerciseRest, stepUnitIndex, advanceAfterTimedRest, transitionRestFor } from './supersetFlow.js'
 
 const entry = done => ({ sets: done.map(value => ({ done: value })) })
 
@@ -418,5 +418,14 @@ describe('emomBlockRest', () => {
   })
   it('honours "No timer" on an exercise', () => {
     expect(emomBlockRest([e({ nextRestOff: true })], [0], 60)).toBe(0)
+  })
+})
+
+describe('groupMembers', () => {
+  it('lists the entries of one group in order', () => {
+    const entries = [{ sg: 'a' }, { sg: 'b' }, { sg: 'a' }, {}]
+    expect(groupMembers(entries, 'a')).toEqual([0, 2])
+    expect(groupMembers(entries, 'zz')).toEqual([])
+    expect(groupMembers(entries, null)).toEqual([])
   })
 })
